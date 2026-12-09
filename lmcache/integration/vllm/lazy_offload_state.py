@@ -8,7 +8,29 @@ Generation, receipt, pin and orphaned are defined in
 
 # Standard
 from dataclasses import dataclass, replace
+from typing import Protocol
 import enum
+
+
+class StoreCompletionTracker(Protocol):
+    """Aggregate per-worker completion counts for one submitted store."""
+
+    def update_pending_store_count(self, request_id: str, count: int, /) -> bool:
+        """Record ``count`` new worker receipts for ``request_id``.
+
+        The parameters are positional-only: the implementer names the first
+        one ``req_id``, so a keyword call would not bind.
+
+        Args:
+            request_id: The request whose in-flight store batch the receipts
+                belong to.
+            count: Worker completions newly reported for that batch, added
+                to the ones already counted.
+
+        Returns:
+            True once the submitted batch has every expected completion.
+        """
+        ...
 
 
 class RequestPhase(enum.Enum):

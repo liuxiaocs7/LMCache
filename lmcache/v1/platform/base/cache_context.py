@@ -27,7 +27,7 @@ from lmcache.v1.common.utils import (
     get_concrete_engine_kv_shape_from_shape_desc,
     get_engine_kv_shape_description,
 )
-from lmcache.v1.platform.base.dma_resources import SlotStaging
+from lmcache.v1.platform.base.dma_resources import SlotStaging, StagingBuffer
 import lmcache.lmcache_native as lmcache_native
 
 if TYPE_CHECKING:
@@ -50,7 +50,7 @@ class AttachedDMA(Protocol):
         ...
 
 
-class BaseCacheContext(ABC):
+class BaseCacheContext(ABC, StagingBuffer):
     """Abstract base for device cache contexts.
 
     Subclasses call :meth:`__init__` after computing the common

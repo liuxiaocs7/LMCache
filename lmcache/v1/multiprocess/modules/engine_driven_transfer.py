@@ -78,7 +78,9 @@ class EngineDrivenContextEntry:
     worker_set_id: str | None = None
 
 
-class EngineDrivenTransferModule(DiscoverableModule, InstanceLivenessTarget):
+class EngineDrivenTransferModule(
+    DiscoverableModule, InstanceLivenessTarget, EngineModule
+):
     """Handles Engine-driven KV cache transfer operations.
 
     Owns non-GPU context registrations and provides handlers for

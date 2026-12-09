@@ -17,9 +17,10 @@ from lmcache.v1.distributed.internal_api import (
     EvictionAction,
     EvictionDestination,
 )
+from lmcache.v1.mp_coordinator.persistence.durable_component import DurableComponent
 
 
-class NoOpEvictionPolicy(EvictionPolicy):
+class NoOpEvictionPolicy(EvictionPolicy, DurableComponent):
     """
     Eviction policy that performs no tracking and never evicts.
 

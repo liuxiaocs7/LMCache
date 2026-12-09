@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 # Standard
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 # Third Party
 import torch
@@ -15,7 +15,27 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
 
-class SlotStaging:
+class StagingBuffer(Protocol):
+    """Where a step is staged; chunk i is in slot i. A cache context is one."""
+
+    def get_temp_object_group_buffer(
+        self, batch_idx: int, object_group_idx: int
+    ) -> torch.Tensor:
+        """Flat uint8 region of one object group of chunk batch_idx."""
+        ...
+
+    def get_temp_kernel_group_buffer(
+        self, batch_idx: int, kernel_group_idx: int
+    ) -> torch.Tensor:
+        """One kernel group of chunk batch_idx, shaped for the kernel."""
+        ...
+
+    def get_temp_staging_buffer(self, num_bytes: int) -> torch.Tensor | None:
+        """The first num_bytes bytes as one flat region; None if too many."""
+        ...
+
+
+class SlotStaging(StagingBuffer):
     """Staging slots in one allocation: slot, object group, kernel group."""
 
     def __init__(

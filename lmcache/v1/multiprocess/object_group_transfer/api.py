@@ -10,34 +10,15 @@ offered the same way; if the engine does not take it, it is one step.
 
 # Standard
 from dataclasses import dataclass
-from typing import Callable, Mapping, Protocol, Sequence
+from typing import Callable, Mapping, Sequence
 
 # Third Party
 import torch
 
 # First Party
 from lmcache.v1.memory_management import MemoryObj
+from lmcache.v1.platform.base.dma_resources import StagingBuffer as StagingBuffer
 import lmcache.lmcache_native as lmcache_native
-
-
-class StagingBuffer(Protocol):
-    """Where a step is staged; chunk i is in slot i. A cache context is one."""
-
-    def get_temp_object_group_buffer(
-        self, batch_idx: int, object_group_idx: int
-    ) -> torch.Tensor:
-        """Flat uint8 region of one object group of chunk batch_idx."""
-        ...
-
-    def get_temp_kernel_group_buffer(
-        self, batch_idx: int, kernel_group_idx: int
-    ) -> torch.Tensor:
-        """One kernel group of chunk batch_idx, shaped for the kernel."""
-        ...
-
-    def get_temp_staging_buffer(self, num_bytes: int) -> torch.Tensor | None:
-        """The first num_bytes bytes as one flat region; None if too many."""
-        ...
 
 
 @dataclass

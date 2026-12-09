@@ -268,7 +268,7 @@ class _PrefetchJob:
     token_hasher: TokenHasher | None = None
 
 
-class LookupModule(DiscoverableModule):
+class LookupModule(DiscoverableModule, EngineModule):
     """Handles lookup, prefetch polling, lock release, and session lifecycle.
 
     Owns the prefetch-job bookkeeping (``_prefetch_jobs``) and exposes

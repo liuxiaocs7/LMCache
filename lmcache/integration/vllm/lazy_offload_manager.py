@@ -26,7 +26,7 @@ ones defined in ``lazy_offload_policy.base``:
 
 # Standard
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING
 
 # First Party
 from lmcache.integration.vllm.lazy_offload_policy import create_offload_policy
@@ -36,7 +36,12 @@ from lmcache.integration.vllm.lazy_offload_policy.base import (
     DrainSignals,
     OffloadPolicy,
 )
-from lmcache.integration.vllm.lazy_offload_state import LazyOffloadRequestRegistry
+from lmcache.integration.vllm.lazy_offload_state import (
+    LazyOffloadRequestRegistry,
+)
+from lmcache.integration.vllm.lazy_offload_state import (
+    StoreCompletionTracker as StoreCompletionTracker,
+)
 from lmcache.integration.vllm.lmcache_mp_metadata import (
     LMCacheMPRequestMetadata,
     LoadStoreOp,
@@ -49,27 +54,6 @@ if TYPE_CHECKING:
     from vllm.v1.core.sched.output import SchedulerOutput
 
 logger = init_logger(__name__)
-
-
-class StoreCompletionTracker(Protocol):
-    """Aggregate per-worker completion counts for one submitted store."""
-
-    def update_pending_store_count(self, request_id: str, count: int, /) -> bool:
-        """Record ``count`` new worker receipts for ``request_id``.
-
-        The parameters are positional-only: the implementer names the first
-        one ``req_id``, so a keyword call would not bind.
-
-        Args:
-            request_id: The request whose in-flight store batch the receipts
-                belong to.
-            count: Worker completions newly reported for that batch, added
-                to the ones already counted.
-
-        Returns:
-            True once the submitted batch has every expected completion.
-        """
-        ...
 
 
 @dataclass

@@ -13,9 +13,10 @@ from lmcache.v1.distributed.internal_api import (
     EvictionAction,
     EvictionDestination,
 )
+from lmcache.v1.mp_coordinator.persistence.durable_component import DurableComponent
 
 
-class ARCEvictionPolicy(EvictionPolicy):
+class ARCEvictionPolicy(EvictionPolicy, DurableComponent):
     """Adaptive Replacement Cache policy for MP L1 and L2 eviction.
 
     Resident keys are split between ``T1`` (recent) and ``T2`` (frequent).

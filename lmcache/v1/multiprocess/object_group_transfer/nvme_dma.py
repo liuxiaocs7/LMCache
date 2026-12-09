@@ -39,7 +39,7 @@ from lmcache.v1.multiprocess.object_group_transfer.staged_copy import run_staged
 from lmcache.v1.platform import stream as platform_stream
 from lmcache.v1.platform import torch_dev
 from lmcache.v1.platform.base.cache_context import BaseCacheContext
-from lmcache.v1.platform.base.dma_resources import SlotStaging
+from lmcache.v1.platform.base.dma_resources import SlotStaging, StagingBuffer
 import lmcache.lmcache_native as lmcache_native
 
 logger = init_logger(__name__)
@@ -80,7 +80,7 @@ class NvmeDmaEngine(DMAEngine):
             )
 
 
-class _OneSlot:
+class _OneSlot(StagingBuffer):
     """One slot of a SlotStaging, as the staging of a one-chunk step."""
 
     def __init__(self, staging: SlotStaging, slot: int) -> None:

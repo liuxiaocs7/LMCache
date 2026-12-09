@@ -22,7 +22,7 @@ from lmcache.v1.multiprocess.object_group_transfer.api import (
     UnfullChunkBulkyTransfer,
 )
 from lmcache.v1.multiprocess.object_group_transfer.base_dma import DMAEngine
-from lmcache.v1.platform.base.cache_context import BaseCacheContext
+from lmcache.v1.platform.base.cache_context import AttachedDMA, BaseCacheContext
 import lmcache.lmcache_native as lmcache_native
 
 if TYPE_CHECKING:
@@ -35,7 +35,7 @@ class UnconfirmedDMAError(RuntimeError):
     finished, and must keep the locks and blocks the DMA uses."""
 
 
-class DMAContext(ABC):
+class DMAContext(ABC, AttachedDMA):
     """One engine's side of a cache context, having the same lifecycle as
     the owning cache context.
 

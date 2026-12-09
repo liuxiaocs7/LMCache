@@ -30,7 +30,7 @@ StepTransfer(memory_objs, block_ids, staging_regions, launch_kernels, direction)
 
 - A `BulkyTransfer` is one run, offered to its engine as a whole.
 - If the engine does not take it, the run is split into `StepTransfer`s, one per batch: the objects to stage and the kernels of that batch. The unfull chunk is one step too.
-- `StagingBuffer` (same file) is where a step's objects land; a cache context is one.
+- `StagingBuffer` in `lmcache/v1/platform/base/dma_resources.py` defines the staging views a step uses. Both `BaseCacheContext` and `SlotStaging` implement it.
 
 ## The context
 
@@ -39,7 +39,7 @@ context: built once for it and closed with it.
 
 ```python
 # lmcache/v1/multiprocess/object_group_transfer/dma_context.py
-class DMAContext(ABC):
+class DMAContext(ABC, AttachedDMA):
     def __init__(self, engine, cache_context): ...
 
     @abstractmethod

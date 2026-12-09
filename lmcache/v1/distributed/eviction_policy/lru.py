@@ -15,9 +15,10 @@ from lmcache.v1.distributed.internal_api import (
     EvictionAction,
     EvictionDestination,
 )
+from lmcache.v1.mp_coordinator.persistence.durable_component import DurableComponent
 
 
-class LRUEvictionPolicy(EvictionPolicy):
+class LRUEvictionPolicy(EvictionPolicy, DurableComponent):
     """
     LRU (Least Recently Used) eviction policy.
 

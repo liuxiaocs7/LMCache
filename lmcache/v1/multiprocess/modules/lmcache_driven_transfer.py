@@ -232,7 +232,9 @@ class ContextEntry:
     shard_geometry: tuple[tuple[int, int], ...] = ()
 
 
-class LMCacheDrivenTransferModule(DiscoverableModule, InstanceLivenessTarget):
+class LMCacheDrivenTransferModule(
+    DiscoverableModule, InstanceLivenessTarget, EngineModule
+):
     """Handles LMCache-driven KV cache transfer operations.
 
     Owns GPU context registrations and provides handlers for

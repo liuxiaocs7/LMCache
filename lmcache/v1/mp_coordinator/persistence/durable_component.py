@@ -75,10 +75,7 @@ class DurableComponent(Protocol):
 class Durability(Protocol):
     """Something that has durable state -- its own, or another object's.
 
-    Structural rather than inherited: holding durable state is a property
-    of a class, not of the package it lives in, so a view or controller
-    that has none says nothing at all and a class outside both can still
-    be captured.
+    Discovery also accepts external implementations through structural typing.
     """
 
     def get_durable_components(self) -> Sequence[DurableComponent]:

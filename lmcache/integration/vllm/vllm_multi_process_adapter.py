@@ -19,6 +19,7 @@ import torch
 from lmcache import torch_dev
 from lmcache.integration.request_telemetry.factory import RequestTelemetryFactory
 from lmcache.integration.vllm.experimental import dispatch
+from lmcache.integration.vllm.lazy_offload_state import StoreCompletionTracker
 from lmcache.integration.vllm.mp_lookup_state import LookupState
 from lmcache.integration.vllm.mp_server_launcher import (
     maybe_start_mp_server_from_url,
@@ -595,7 +596,7 @@ def _connector_request_api_key(extra_config: dict[str, Any] | None) -> str | Non
     return keys[0]
 
 
-class LMCacheMPSchedulerAdapter:
+class LMCacheMPSchedulerAdapter(StoreCompletionTracker):
     def __init__(
         self,
         server_urls: list[str],

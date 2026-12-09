@@ -7,7 +7,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Callable, Literal, Optional, Protocol, cast
+from typing import TYPE_CHECKING, Callable, Literal, Optional, cast
 import os
 import threading
 
@@ -44,12 +44,14 @@ from lmcache.v1.distributed.l2_adapters.factory import (
     register_l2_adapter_factory,
 )
 from lmcache.v1.distributed.l2_adapters.reconfiguration import (
+    L2DeviceOwner,
+    L2ReconfigurableAdapter,
     L2ReconfigureError,
     L2ReconfigureStatus,
 )
 from lmcache.v1.distributed.utils import get_device_identity
 from lmcache.v1.memory_management import MemoryObj
-from lmcache.v1.platform import create_event_notifier
+from lmcache.v1.platform import EventNotifier, create_event_notifier
 
 logger = init_logger(__name__)
 
@@ -81,14 +83,6 @@ _CAPACITY_STATES: set[DaxDeviceState] = {
     "migrating",
     "resizing",
 }
-
-
-class _EventNotifier(Protocol):
-    def fileno(self) -> int: ...
-
-    def notify(self) -> None: ...
-
-    def close(self) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -338,7 +332,7 @@ class DaxL2AdapterConfig(L2AdapterConfigBase):
         )
 
 
-class DaxL2Adapter(L2AdapterInterface):
+class DaxL2Adapter(L2AdapterInterface, L2DeviceOwner, L2ReconfigurableAdapter):
     """MP L2 adapter that stores fixed-size objects in DAX mmap arenas."""
 
     def __init__(self, config: DaxL2AdapterConfig) -> None:
@@ -366,9 +360,9 @@ class DaxL2Adapter(L2AdapterInterface):
         # Backward-compatible test/debug handle for the first configured core.
         self._core: Optional[DaxCore[ObjectKey]] = None
 
-        self._store_efd = cast(_EventNotifier, create_event_notifier())
-        self._lookup_efd = cast(_EventNotifier, create_event_notifier())
-        self._load_efd = cast(_EventNotifier, create_event_notifier())
+        self._store_efd = create_event_notifier()
+        self._lookup_efd = create_event_notifier()
+        self._load_efd = create_event_notifier()
 
         self._store_executor: Optional[ThreadPoolExecutor] = None
         self._lookup_executor: Optional[ThreadPoolExecutor] = None
@@ -1208,7 +1202,7 @@ class DaxL2Adapter(L2AdapterInterface):
         self._next_task_id += 1
         return task_id
 
-    def _signal_eventfd(self, notifier: _EventNotifier) -> None:
+    def _signal_eventfd(self, notifier: EventNotifier) -> None:
         try:
             notifier.notify()
         except OSError:
